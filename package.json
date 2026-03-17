@@ -1,0 +1,35 @@
+{
+  "name": "rag-document-qa-system",
+  "version": "1.0.0",
+  "description": "User uploads -> DOcument \r System Chunks Document into sevral chnks  and after tht start upkoading  one by one each chnk on queue wiht retry mechanisjm after every chunk is uplaoded on queue then from there\r it will be uplaoded to data base wen db uplaod will alsays be succesfulll as on queue every data is already available after that",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon --watch src --exec ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@huggingface/inference": "^4.13.15",
+    "@langchain/community": "^1.1.23",
+    "@langchain/core": "^1.1.32",
+    "@langchain/groq": "^1.1.5",
+    "chromadb": "^3.3.3",
+    "cloudinary": "^2.9.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "langchain": "^1.2.32"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.5.0",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
