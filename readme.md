@@ -10,3 +10,13 @@ and then if user querues then it  gets conerted in embeddings and that emdddings
 
 
 /* Upload → Queue → Worker → Chunk → Embed → DB */
+
+
+Worker of BullMQ
+1. PDF1 uthayega
+2. uspar full pipeline chaleyega:
+   parse → chunk → embedding → store
+3. PDF1 complete
+4. PDF2 uthayega
+5. same process
+6. PDF3 ...

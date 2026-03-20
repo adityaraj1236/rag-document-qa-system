@@ -1,4 +1,8 @@
 import { Request, Response } from "express";
+import { Queue } from "bullmq";
+import { ingestQueue } from "..";
+
+
 
 export const ingestDocuments = async (req: Request, res: Response) => {
   try {
@@ -10,18 +14,22 @@ export const ingestDocuments = async (req: Request, res: Response) => {
       });
     }
 
-    // Example: loop through files
     for (const file of files) {
-      console.log("Processing file:", file.originalname);
+      console.log("Queueing file:", file.originalname);
 
-      // yahan tu karega:
-      // pdf parse → text extract → chunk → queue
+      await ingestQueue.add("process-pdf", {
+        filePath: file.path,
+        fileName: file.originalname,
+      });
     }
 
     return res.status(202).json({
       message: "Documents received. Processing started.",
       count: files.length,
     });
+
+    //now the worker will pick up the job and process the document
+    
 
   } catch (error) {
     console.error("Error ingesting documents:", error);
