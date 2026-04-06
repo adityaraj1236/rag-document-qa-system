@@ -4,9 +4,9 @@ import { ingestDocuments } from "../controllers/ingestion";
 import multer from "multer";
 
 const router = express.Router();
-const upload = multer({ dest: "uploads/" });
 
-// POST route for ingestion
+const upload = multer({ dest: "uploads/" });
 router.post("/ingest", upload.array("files"), ingestDocuments);
+
 
 export default router;

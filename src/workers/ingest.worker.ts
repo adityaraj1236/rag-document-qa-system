@@ -1,27 +1,51 @@
 import { Worker } from "bullmq";
-import fs from "fs";
+import { parseDocument } from "../services/parseDocument"; 
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters"
+import { generateEmbeddings } from "../services/useEmbedding";
+import { storeEmbeddings } from "../services/vectorStore";
+import { bm25 } from "../utils/bm25";
+import dotenv from "dotenv";
+import path from "path";
+dotenv.config();
+
+const splitter = new RecursiveCharacterTextSplitter({
+  chunkSize: 1000,
+  chunkOverlap: 200,
+});
+
+
+
 
 const worker = new Worker(
   "document-ingestion",
   async (job) => {
     const { filePath, fileName } = job.data;
+    const fullPath = path.join(process.cwd(), filePath);
 
     console.log("Processing:", fileName);
 
-    // 1. Read file
-    const fileBuffer = fs.readFileSync(filePath);
+    const elements = await parseDocument(fullPath);
 
-    // 2. Extract text (dummy for now)
-    const text = fileBuffer.toString();
 
-    // 3. Chunk
-    const chunks = splitText(text);
+    const text = elements.map((el) => el.text).join("\n");
 
-    // 4. Embedding
+
+    const chunks = await splitter.splitText(text);
+
+
     const embeddings = await generateEmbeddings(chunks);
 
-    // 5. Store
-    await storeEmbeddings(chunks, embeddings);
+       chunks.forEach((chunk, i) => {
+      bm25.addDoc(
+        { text: chunk },
+        `${fileName}-${i}` // unique id
+      );
+    });
+
+    bm25.consolidate();
+
+
+    await storeEmbeddings(chunks, embeddings ,fileName);
 
     console.log("Done:", fileName);
   },

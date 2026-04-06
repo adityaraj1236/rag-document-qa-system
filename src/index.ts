@@ -4,6 +4,7 @@ import { createServer } from "http";
 import dotenv from "dotenv";
 import { Queue } from "bullmq";
 import ingestRoutes from "./routes/ingest";
+import queryRoutes from "./routes/query";
 
 // Bull Board imports
 import { createBullBoard } from "@bull-board/api";
@@ -17,11 +18,10 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api", ingestRoutes);
-
+app.use("/api" , queryRoutes);
 const PORT = process.env.PORT || 3000;
 const server = createServer(app);
 
-// 🔥 Queue create kar
 export const ingestQueue = new Queue("document-ingestion", {
   connection: {
     host: "127.0.0.1",
@@ -29,7 +29,6 @@ export const ingestQueue = new Queue("document-ingestion", {
   },
 });
 
-// 🔥 Bull Board setup
 const serverAdapter = new ExpressAdapter();
 serverAdapter.setBasePath("/admin/queues");
 
@@ -38,10 +37,10 @@ createBullBoard({
   serverAdapter,
 });
 
-// 🔥 IMPORTANT: route mount kar
+
 app.use("/admin/queues", serverAdapter.getRouter());
 
-// Normal route
+
 app.get("/", (req, res) => {
   res.send("Hello World");
 });
